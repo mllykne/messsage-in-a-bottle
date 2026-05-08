@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Message in a Bottle</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=Crimson+Text:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --deep:  #040d1a;
+      --navy:  #071428;
+      --ocean: #0a2040;
+      --teal:  #1a5c6e;
+      --foam:  #c8dfe8;
+      --salt:  #e8f4f8;
+      --amber: #d4a843;
+      --rust:  #8b3a2a;
+      --text:  #c8dfe8;
+      --muted: #4a7a8a;
+    }
+
+    html { height: 100%; }
+
+    body {
+      min-height: 100%;
+      background: var(--deep);
+      color: var(--text);
+      font-family: 'Crimson Text', serif;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    .ocean-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background:
+        radial-gradient(ellipse at 20% 50%, rgba(26,92,110,0.15) 0%, transparent 60%),
+        linear-gradient(180deg, #040d1a 0%, #071428 40%, #0a1e35 100%);
+    }
+
+    .waves {
+      position: fixed;
+      bottom: 0; left: 0;
+      width: 100%; height: 40%;
+      z-index: 0;
+      opacity: 0.1;
+      overflow: hidden;
+    }
+    .wave {
+      position: absolute;
+      width: 200%; height: 80px;
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1200 80'%3E%3Cpath d='M0,40 C150,80 350,0 600,40 C850,80 1050,0 1200,40 L1200,80 L0,80 Z' fill='%231a5c6e'/%3E%3C/svg%3E") repeat-x;
+      background-size: 600px 80px;
+    }
+    .wave-1 { bottom: 0;    animation: wave 12s linear infinite; }
+    .wave-2 { bottom: 10px; animation: wave 18s linear infinite reverse; opacity: 0.6; }
+    .wave-3 { bottom: 20px; animation: wave 24s linear infinite; opacity: 0.4; }
+    @keyframes wave {
+      from { transform: translateX(0); }
+      to   { transform: translateX(-600px); }
+    }
+
+    .bubbles { position: fixed; inset: 0; z-index: 0; pointer-events: none; }
+    .bubble {
+      position: absolute;
+      bottom: -20px;
+      border-radius: 50%;
+      background: rgba(200,223,232,0.05);
+      border: 1px solid rgba(200,223,232,0.08);
+      animation: rise linear infinite;
+    }
+    @keyframes rise { to { transform: translateY(-110vh); opacity: 0; } }
+
+    .page {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 3rem 1.5rem 5rem;
+    }
+
+    header { text-align: center; margin-bottom: 2.5rem; }
+
+    .octopus-wrap {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 1.2rem;
+    }
+
+    .octopus-svg {
+      width: 150px; height: 150px;
+      animation: float 5s ease-in-out infinite;
+      filter: drop-shadow(0 0 24px rgba(26,92,110,0.7));
+    }
+    @keyframes float {
+      0%,100% { transform: translateY(0) rotate(-2deg); }
+      50%      { transform: translateY(-12px) rotate(2deg); }
+    }
+
+    h1 {
+      font-family: 'Cinzel', serif;
+      font-size: clamp(1.8rem, 5vw, 2.8rem);
+      font-weight: 600;
+      color: var(--salt);
+      letter-spacing: 0.08em;
+      line-height: 1.1;
+    }
+    h1 span {
+      display: block;
+      font-size: 0.52em;
+      font-weight: 400;
+      color: var(--amber);
+      letter-spacing: 0.3em;
+      margin-top: 0.3em;
+    }
+
+    .rope-divider {
+      margin: 1.2rem auto 0;
+      width: 200px; height: 8px;
+      background: repeating-linear-gradient(
+        90deg,
+        var(--amber) 0px, var(--amber) 8px,
+        transparent 8px, transparent 12px,
+        var(--rust) 12px, var(--rust) 20px,
+        transparent 20px, transparent 24px
+      );
+      opacity: 0.5;
+      border-radius: 4px;
+    }
+
+    .card {
+      width: 100%; max-width: 580px;
+      background: rgba(7,20,40,0.88);
+      border: 1px solid rgba(26,92,110,0.45);
+      border-radius: 2px;
+      padding: 2.5rem;
+      position: relative;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 0 0 1px rgba(200,223,232,0.04), 0 24px 64px rgba(0,0,0,0.55), inset 0 1px 0 rgba(200,223,232,0.04);
+    }
+
+    /* Corner brackets */
+    .card::before, .card::after, .cb, .ct {
+      content: '';
+      position: absolute;
+      width: 18px; height: 18px;
+      border-color: var(--amber);
+      border-style: solid;
+      opacity: 0.45;
+    }
+    .card::before { top: 10px; left: 10px; border-width: 2px 0 0 2px; }
+    .card::after  { top: 10px; right: 10px; border-width: 2px 2px 0 0; }
+    .cb { bottom: 10px; right: 10px; border-width: 0 2px 2px 0; }
+    .ct { bottom: 10px; left: 10px; border-width: 0 0 2px 2px; }
+
+    .section-label {
+      font-family: 'Cinzel', serif;
+      font-size: 0.6rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 0.8rem;
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+    }
+    .section-label::after {
+      content: '';
+      flex: 1; height: 1px;
+      background: linear-gradient(90deg, var(--teal), transparent);
+      opacity: 0.35;
+    }
+
+    textarea {
+      width: 100%;
+      background: rgba(4,13,26,0.8);
+      border: 1px solid rgba(26,92,110,0.35);
+      border-radius: 2px;
+      color: var(--salt);
+      font-family: 'Crimson Text', serif;
+      font-size: 1.2rem;
+      font-style: italic;
+      line-height: 1.75;
+      padding: 1.2rem 1rem;
+      resize: none;
+      outline: none;
+      min-height: 150px;
+      transition: border-color 0.3s, box-shadow 0.3s;
+      caret-color: var(--amber);
+    }
+    textarea::placeholder { color: rgba(74,122,138,0.55); }
+    textarea:focus {
+      border-color: rgba(26,92,110,0.75);
+      box-shadow: 0 0 0 3px rgba(26,92,110,0.1), inset 0 1px 3px rgba(0,0,0,0.3);
+    }
+
+    .meta-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 0.5rem;
+    }
+    .char-count {
+      font-size: 0.72rem;
+      color: var(--muted);
+      letter-spacing: 0.05em;
+      font-family: 'Cinzel', serif;
+    }
+    .char-count.warn { color: var(--amber); }
+    .char-count.over { color: var(--rust); }
+    .ts-live { font-size: 0.72rem; color: var(--muted); letter-spacing: 0.04em; }
+
+    .send-wrap { margin-top: 1.5rem; display: flex; justify-content: center; }
+
+    button {
+      position: relative;
+      background: transparent;
+      border: 1px solid var(--amber);
+      color: var(--amber);
+      font-family: 'Cinzel', serif;
+      font-size: 0.72rem;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+      padding: 0.9rem 3rem;
+      cursor: pointer;
+      transition: color 0.3s;
+      overflow: hidden;
+    }
+    button::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: var(--amber);
+      transform: translateX(-101%);
+      transition: transform 0.35s ease;
+      z-index: 0;
+    }
+    button:hover::before { transform: translateX(0); }
+    button:hover { color: var(--deep); }
+    button span { position: relative; z-index: 1; }
+    button:disabled { opacity: 0.3; cursor: not-allowed; }
+    button:disabled::before { display: none; }
+
+    .hint {
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 0.7rem;
+      font-style: italic;
+    }
+
+    .status {
+      margin-top: 1rem;
+      text-align: center;
+      font-size: 0.9rem;
+      font-style: italic;
+      min-height: 1.4em;
+      opacity: 0;
+      transition: opacity 0.4s;
+      color: var(--foam);
+    }
+    .status.show { opacity: 1; }
+    .status.err  { color: #c07070; }
+
+    .nautical-divider {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin: 1.8rem 0;
+      opacity: 0.35;
+    }
+    .nautical-divider::before,
+    .nautical-divider::after {
+      content: '';
+      flex: 1; height: 1px;
+    }
+    .nautical-divider::before { background: linear-gradient(90deg, transparent, var(--teal)); }
+    .nautical-divider::after  { background: linear-gradient(90deg, var(--teal), transparent); }
+    .anchor-icon { color: var(--teal); font-size: 1rem; }
+
+    .last-sent { display: none; }
+    .last-sent.visible { display: block; }
+
+    .last-sent-label {
+      font-family: 'Cinzel', serif;
+      font-size: 0.6rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 0.8rem;
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+    }
+    .last-sent-label::after {
+      content: '';
+      flex: 1; height: 1px;
+      background: linear-gradient(90deg, var(--teal), transparent);
+      opacity: 0.35;
+    }
+    .last-sent-text {
+      font-size: 1.05rem;
+      font-style: italic;
+      color: rgba(200,223,232,0.45);
+      line-height: 1.7;
+      padding-left: 1rem;
+      border-left: 2px solid rgba(26,92,110,0.35);
+    }
+    .last-sent-time {
+      margin-top: 0.5rem;
+      font-size: 0.68rem;
+      color: var(--muted);
+      letter-spacing: 0.1em;
+      font-family: 'Cinzel', serif;
+      padding-left: 1rem;
+    }
+
+    footer {
+      margin-top: 3rem;
+      text-align: center;
+      font-family: 'Cinzel', serif;
+      font-size: 0.58rem;
+      letter-spacing: 0.2em;
+      color: rgba(74,122,138,0.35);
+      text-transform: uppercase;
+    }
+  </style>
+</head>
+<body>
+
+<div class="ocean-bg"></div>
+<div class="waves">
+  <div class="wave wave-1"></div>
+  <div class="wave wave-2"></div>
+  <div class="wave wave-3"></div>
+</div>
+<div class="bubbles" id="bubbles"></div>
+
+<div class="page">
+  <header>
+    <div class="octopus-wrap">
+      <svg class="octopus-svg" viewBox="0 0 140 140" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <radialGradient id="bg" cx="50%" cy="40%" r="55%">
+            <stop offset="0%"   stop-color="#1e7088"/>
+            <stop offset="100%" stop-color="#0a2d40"/>
+          </radialGradient>
+          <radialGradient id="eg" cx="30%" cy="30%" r="70%">
+            <stop offset="0%"   stop-color="#c8dfe8"/>
+            <stop offset="100%" stop-color="#4a7a8a"/>
+          </radialGradient>
+        </defs>
+        <!-- Back tentacles -->
+        <path d="M48,88 Q28,102 20,124 Q18,130 25,127 Q34,114 44,104 Q52,96 57,90" fill="none" stroke="#0b3345" stroke-width="10" stroke-linecap="round"/>
+        <path d="M92,88 Q112,102 120,124 Q122,130 115,127 Q106,114 96,104 Q88,96 83,90" fill="none" stroke="#0b3345" stroke-width="10" stroke-linecap="round"/>
+        <path d="M36,80 Q12,92 6,116 Q4,124 11,121 Q22,106 36,96 Q44,90 50,84" fill="none" stroke="#0b3345" stroke-width="9" stroke-linecap="round"/>
+        <path d="M104,80 Q128,92 134,116 Q136,124 129,121 Q118,106 104,96 Q96,90 90,84" fill="none" stroke="#0b3345" stroke-width="9" stroke-linecap="round"/>
+        <!-- Body -->
+        <ellipse cx="70" cy="64" rx="37" ry="43" fill="url(#bg)"/>
+        <!-- Head dome -->
+        <ellipse cx="70" cy="38" rx="30" ry="28" fill="#1a6880"/>
+        <ellipse cx="65" cy="30" rx="18" ry="14" fill="rgba(200,223,232,0.07)"/>
+        <!-- Eyes -->
+        <circle cx="56" cy="58" r="11" fill="#081820"/>
+        <circle cx="84" cy="58" r="11" fill="#081820"/>
+        <circle cx="56" cy="58" r="8"  fill="url(#eg)"/>
+        <circle cx="84" cy="58" r="8"  fill="url(#eg)"/>
+        <ellipse cx="57" cy="59" rx="4" ry="4.5" fill="#040d1a"/>
+        <ellipse cx="85" cy="59" rx="4" ry="4.5" fill="#040d1a"/>
+        <circle cx="59.5" cy="56.5" r="1.8" fill="rgba(255,255,255,0.75)"/>
+        <circle cx="87.5" cy="56.5" r="1.8" fill="rgba(255,255,255,0.75)"/>
+        <!-- Smile -->
+        <path d="M62,73 Q70,80 78,73" fill="none" stroke="#0a2030" stroke-width="2.5" stroke-linecap="round"/>
+        <!-- Front tentacles -->
+        <path d="M54,97 Q42,114 48,133 Q50,139 55,135 Q53,120 60,106 Q64,97 67,93" fill="none" stroke="#1a6478" stroke-width="11" stroke-linecap="round"/>
+        <path d="M70,99 Q70,118 75,135 Q77,141 81,137 Q77,120 77,103 Q76,97 73,94" fill="none" stroke="#165c70" stroke-width="10" stroke-linecap="round"/>
+        <path d="M86,97 Q98,114 92,133 Q90,139 85,135 Q87,120 80,106 Q76,97 73,93" fill="none" stroke="#1a6478" stroke-width="11" stroke-linecap="round"/>
+        <!-- Suckers -->
+        <circle cx="52" cy="110" r="2.2" fill="rgba(200,223,232,0.18)"/>
+        <circle cx="50" cy="124" r="1.8" fill="rgba(200,223,232,0.18)"/>
+        <circle cx="72" cy="112" r="2.2" fill="rgba(200,223,232,0.18)"/>
+        <circle cx="73" cy="126" r="1.8" fill="rgba(200,223,232,0.18)"/>
+        <circle cx="88" cy="110" r="2.2" fill="rgba(200,223,232,0.18)"/>
+        <circle cx="90" cy="124" r="1.8" fill="rgba(200,223,232,0.18)"/>
+        <!-- Bottle -->
+        <g transform="translate(104,46) rotate(28)">
+          <rect x="-5" y="0" width="11" height="24" rx="3.5" fill="#2a8060" opacity="0.85"/>
+          <rect x="-3.5" y="-7" width="7" height="9" rx="2" fill="#1e6045" opacity="0.85"/>
+          <rect x="-4.5" y="-2" width="9" height="3" rx="1" fill="#d4a843" opacity="0.95"/>
+          <ellipse cx="0.5" cy="12" rx="3.5" ry="2.5" fill="rgba(200,223,232,0.12)"/>
+          <!-- Scroll inside bottle -->
+          <rect x="-2" y="4" width="7" height="5" rx="1" fill="rgba(232,244,248,0.2)"/>
+        </g>
+      </svg>
+    </div>
+
+    <h1>
+      Message in a Bottle
+      <span>Cast into the deep</span>
+    </h1>
+    <div class="rope-divider"></div>
+  </header>
+
+  <div class="card">
+    <div class="cb"></div>
+    <div class="ct"></div>
+
+    <div class="section-label">Your message</div>
+
+    <textarea
+      id="msg"
+      maxlength="200"
+      placeholder="Write something worth finding in the depths…"
+      autofocus
+    ></textarea>
+
+    <div class="meta-row">
+      <span class="char-count" id="charCount">0 / 200</span>
+      <span class="ts-live" id="tsPreview"></span>
+    </div>
+
+    <div class="send-wrap">
+      <button id="sendBtn" onclick="sendMessage()">
+        <span>⚓ &nbsp;Cast your message</span>
+      </button>
+    </div>
+
+    <p class="hint">Cmd + Enter to send · Appears on your ESP32 within seconds</p>
+
+    <div class="status" id="status"></div>
+
+    <div class="last-sent" id="lastSent">
+      <div class="nautical-divider"><span class="anchor-icon">⚓</span></div>
+      <div class="last-sent-label">Last cast</div>
+      <div class="last-sent-text" id="lastSentText"></div>
+      <div class="last-sent-time" id="lastSentTime"></div>
+    </div>
+  </div>
+
+  <footer>Received aboard your ESP32 · Anywhere in the world</footer>
+</div>
+
+<script>
+  const FIREBASE_URL = "https://message-in-a-bottle-3101d-default-rtdb.firebaseio.com/message.json";
+  const MAX = 200;
+
+  const msgEl    = document.getElementById('msg');
+  const charEl   = document.getElementById('charCount');
+  const statusEl = document.getElementById('status');
+  const sendBtn  = document.getElementById('sendBtn');
+  const tsPrev   = document.getElementById('tsPreview');
+  const lastSent = document.getElementById('lastSent');
+  const lastTxt  = document.getElementById('lastSentText');
+  const lastTm   = document.getElementById('lastSentTime');
+
+  // Generate bubbles
+  const bubblesEl = document.getElementById('bubbles');
+  for (let i = 0; i < 20; i++) {
+    const b = document.createElement('div');
+    b.className = 'bubble';
+    const size = Math.random() * 14 + 4;
+    b.style.cssText = `
+      width:${size}px; height:${size}px;
+      left:${Math.random()*100}%;
+      animation-duration:${Math.random()*14+10}s;
+      animation-delay:${Math.random()*14}s;
+      opacity:${Math.random()*0.4+0.04};
+    `;
+    bubblesEl.appendChild(b);
+  }
+
+  // Char count
+  msgEl.addEventListener('input', () => {
+    const n = msgEl.value.length;
+    charEl.textContent = `${n} / ${MAX}`;
+    charEl.className = 'char-count' + (n > 180 ? ' warn' : '') + (n >= MAX ? ' over' : '');
+  });
+
+  // Live timestamp
+  const fmtTs = () => new Date().toLocaleString('en-US', {
+    month:'short', day:'numeric', hour:'numeric', minute:'2-digit', hour12:true
+  });
+  tsPrev.textContent = fmtTs();
+  setInterval(() => tsPrev.textContent = fmtTs(), 10000);
+
+  function showStatus(msg, type) {
+    statusEl.textContent = msg;
+    statusEl.className = `status show ${type||''}`;
+    setTimeout(() => statusEl.className = 'status', 4500);
+  }
+
+  async function sendMessage() {
+    const text = msgEl.value.trim();
+    if (!text) { showStatus('Write something before casting…', 'err'); return; }
+
+    sendBtn.disabled = true;
+    sendBtn.querySelector('span').textContent = '🌊  Casting…';
+
+    const now = new Date();
+    const timestamp = now.toLocaleString('en-US', {
+      month:'short', day:'numeric', year:'numeric',
+      hour:'numeric', minute:'2-digit', hour12:true
+    });
+
+    try {
+      const res = await fetch(FIREBASE_URL, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ text, timestamp, sent: now.toISOString() })
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+      showStatus('🍾  Your bottle is adrift on the open sea…');
+      lastTxt.textContent = `"${text}"`;
+      lastTm.textContent  = timestamp;
+      lastSent.className  = 'last-sent visible';
+      msgEl.value = '';
+      charEl.textContent = `0 / ${MAX}`;
+      charEl.className = 'char-count';
+
+    } catch(e) {
+      showStatus('The seas are rough — failed to send.', 'err');
+      console.error(e);
+    }
+
+    sendBtn.disabled = false;
+    sendBtn.querySelector('span').textContent = '⚓ \u00a0Cast your message';
+  }
+
+  msgEl.addEventListener('keydown', e => {
+    if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') sendMessage();
+  });
+</script>
+</body>
+</html>
